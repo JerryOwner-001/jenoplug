@@ -1,0 +1,196 @@
+:root {
+  --bg: #0d0f14;
+  --card-bg: #171b24;
+  --accent: #e50914;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+body { background: var(--bg); color: var(--text); line-height: 1.5; }
+
+.navbar {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+  padding: 1rem 5%; background: #090a0d; border-bottom: 1px solid #1e293b; gap: 0.8rem;
+}
+.logo { font-size: 1.5rem; font-weight: 800; letter-spacing: 0.5px; }
+.logo span { color: var(--accent); }
+#searchInput {
+  padding: 0.6rem 1rem; border-radius: 6px; border: 1px solid #334155;
+  background: var(--card-bg); color: var(--text); width: 100%; max-width: 320px;
+}
+
+.filters {
+  display: flex; gap: 0.5rem; overflow-x: auto; padding: 1rem 5%;
+  scrollbar-width: none;
+}
+.filter-btn {
+  background: var(--card-bg); color: var(--muted); border: 1px solid #283040;
+  padding: 0.45rem 0.9rem; border-radius: 20px; cursor: pointer; white-space: nowrap; font-size: 0.85rem;
+}
+.filter-btn.active, .filter-btn:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+.container { padding: 1rem 5% 3rem; }
+h2 { font-size: 1.2rem; margin-bottom: 1.2rem; color: #e2e8f0; }
+
+.movie-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 1rem;
+}
+.card {
+  background: var(--card-bg); border-radius: 10px; overflow: hidden;
+  transition: transform 0.2s; cursor: pointer; border: 1px solid #1f2633;
+}
+.card:hover { transform: translateY(-4px); }
+.card img { width: 100%; height: 225px; object-fit: cover; background: #1e293b; }
+.card-info { padding: 0.75rem; }
+.badge {
+  display: inline-block; font-size: 0.7rem; padding: 0.15rem 0.45rem;
+  border-radius: 4px; background: #262f40; color: #38bdf8; margin-bottom: 0.4rem;
+}
+.card-title { font-size: 0.95rem; font-weight: 600; margin-bottom: 0.25rem; }
+.card-meta { font-size: 0.8rem; color: var(--muted); }
+
+/* Modal */
+.modal {
+  display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85);
+  justify-content: center; align-items: center; padding: 1rem; z-index: 100;
+}
+.modal-content {
+  background: var(--card-bg); max-width: 600px; width: 100%; border-radius: 12px;
+  padding: 1.5rem; position: relative; max-height: 90vh; overflow-y: auto;
+}
+.close-btn {
+  position: absolute; top: 1rem; right: 1.2rem; font-size: 1.6rem; cursor: pointer; color: var(--muted);
+}
+.video-wrap { position: relative; padding-bottom: 56.25%; height: 0; margin: 1rem 0; }
+.video-wrap iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border-radius: 8px; }
+.watch-btn {
+  display: inline-block; background: var(--accent); color: #fff; text-decoration: none;
+  padding: 0.7rem 1.2rem; border-radius: 6px; font-weight: 600; margin-top: 0.8rem; margin-right: 0.5rem;
+}
+footer { text-align: center; padding: 2rem 5%; font-size: 0.8rem; color: var(--muted); border-top: 1px solid #1e293b; }
+cat << 'EOF' > app.js
+const movies = [
+  {
+    id: 1,
+    title: "Nollywood Blockbuster Spotlight",
+    year: 2026,
+    category: "Nollywood",
+    badge: "Free on YouTube",
+    poster: "https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=500&q=80",
+    trailerId: "dQw4w9WgXcQ",
+    review: "A gripping Nigerian drama packed with tension, family secrets, and standout performances. Streaming legally in full HD on official studio YouTube channels.",
+    watchLinks: [
+      { label: "Watch Full Movie on YouTube", url: "https://www.youtube.com" }
+    ]
+  },
+  {
+    id: 2,
+    title: "Pan-African Cinema Showcase",
+    year: 2025,
+    category: "African Cinema",
+    badge: "Official Stream",
+    poster: "https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=500&q=80",
+    trailerId: "dQw4w9WgXcQ",
+    review: "From Accra to Nairobi and Johannesburg, this acclaimed African thriller explores ambition and survival across vibrant cityscapes.",
+    watchLinks: [
+      { label: "Stream on Prime Video", url: "https://www.primevideo.com" },
+      { label: "Watch Trailer on YouTube", url: "https://www.youtube.com" }
+    ]
+  },
+  {
+    id: 3,
+    title: "Hollywood Action Feature",
+    year: 2026,
+    category: "Hollywood",
+    badge: "Where to Stream",
+    poster: "https://images.unsplash.com/photo-1509347528160-9a9e33742cdb?auto=format&fit=crop&w=500&q=80",
+    trailerId: "dQw4w9WgXcQ",
+    review: "High-stakes espionage and relentless action choreography make this one of the biggest theatrical-to-streaming releases of the season.",
+    watchLinks: [
+      { label: "Rent / Buy on YouTube Movies", url: "https://www.youtube.com/movies" }
+    ]
+  },
+  {
+    id: 4,
+    title: "Bollywood Masala Thriller",
+    year: 2025,
+    category: "Bollywood",
+    badge: "Subtitled HD",
+    poster: "https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?auto=format&fit=crop&w=500&q=80",
+    trailerId: "dQw4w9WgXcQ",
+    review: "Fast-paced Hindi crime drama with unforgettable music, sharp plot twists, and English subtitles available on official streaming platforms.",
+    watchLinks: [
+      { label: "Watch on Netflix", url: "https://www.netflix.com" }
+    ]
+  },
+  {
+    id: 5,
+    title: "Night of the Living Dead (1968)",
+    year: 1968,
+    category: "Free Download",
+    badge: "100% Legal Download",
+    poster: "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Night_of_the_Living_Dead_%281968%29_theatrical_poster.jpg/440px-Night_of_the_Living_Dead_%281968%29_theatrical_poster.jpg",
+    trailerId: "H91BxkiuiaE",
+    review: "George A. Romero's landmark horror classic is in the public domain, meaning anyone can stream or download the full MP4 file completely free and legally.",
+    watchLinks: [
+      { label: "Download MP4 (Internet Archive)", url: "https://archive.org/details/night_of_the_living_dead" }
+    ]
+  }
+];
+
+const grid = document.getElementById("movieGrid");
+const searchInput = document.getElementById("searchInput");
+const filterBtns = document.querySelectorAll(".filter-btn");
+const modal = document.getElementById("movieModal");
+const modalBody = document.getElementById("modalBody");
+
+function renderMovies(list) {
+  grid.innerHTML = list.map(m => `
+    <div class="card" onclick="openModal(${m.id})">
+      <img src="${m.poster}" alt="${m.title}" loading="lazy" />
+      <div class="card-info">
+        <span class="badge">${m.badge}</span>
+        <div class="card-title">${m.title}</div>
+        <div class="card-meta">${m.year} • ${m.category}</div>
+      </div>
+    </div>
+  `).join("");
+}
+
+function openModal(id) {
+  const m = movies.find(item => item.id === id);
+  if (!m) return;
+  modalBody.innerHTML = `
+    <h2>${m.title} (${m.year})</h2>
+    <span class="badge">${m.badge}</span>
+    <div class="video-wrap">
+      <iframe src="https://www.youtube.com/embed/${m.trailerId}" frameborder="0" allowfullscreen></iframe>
+    </div>
+    <p style="color:#cbd5e1; margin-bottom:0.8rem;"><strong>JenoPlug Review:</strong> ${m.review}</p>
+    <div>
+      ${m.watchLinks.map(link => `<a class="watch-btn" href="${link.url}" target="_blank" rel="noopener">${link.label}</a>`).join("")}
+    </div>
+  `;
+  modal.style.display = "flex";
+}
+
+document.getElementById("closeModal").onclick = () => modal.style.display = "none";
+window.onclick = e => { if (e.target === modal) modal.style.display = "none"; };
+
+searchInput.addEventListener("input", e => {
+  const term = e.target.value.toLowerCase();
+  renderMovies(movies.filter(m => m.title.toLowerCase().includes(term) || m.category.toLowerCase().includes(term)));
+});
+
+filterBtns.forEach(btn => {
+  btn.addEventListener("click", () => {
+    filterBtns.forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    const cat = btn.dataset.category;
+    renderMovies(cat === "All" ? movies : movies.filter(m => m.category === cat));
+  });
+});
+
+renderMovies(movies);
+ls -la && python3 -m http.server 8080
